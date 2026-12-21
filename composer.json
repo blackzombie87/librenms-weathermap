@@ -1,0 +1,69 @@
+{
+    "name": "blackzombie87/librenms-weathermap",
+    "description": "PHP Network Weathermap for LibreNMS - the classic weathermap engine (Cacti plugin_weathermap 2.2.2) as a modern LibreNMS plugin",
+    "type": "package",
+    "license": "MIT",
+    "keywords": [
+        "librenms",
+        "librenms-plugin",
+        "plugin",
+        "weathermap",
+        "network-weathermap",
+        "network-monitoring"
+    ],
+    "homepage": "https://github.com/blackzombie87/librenms-weathermap",
+    "authors": [
+        {
+            "name": "Christian Saffer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/blackzombie87/librenms-weathermap/issues",
+        "source": "https://github.com/blackzombie87/librenms-weathermap"
+    },
+    "autoload": {
+        "psr-4": {
+            "LibrenmsWeathermap\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LibrenmsWeathermap\\Tests\\": "tests/",
+            "App\\": "tests/Stubs/App/",
+            "LibreNMS\\RRD\\": "tests/Stubs/LibreNMS/RRD/",
+            "LibreNMS\\Data\\": "tests/Stubs/LibreNMS/Data/",
+            "LibreNMS\\Util\\": "tests/Stubs/LibreNMS/Util/",
+            "LibreNMS\\Exceptions\\": "tests/Stubs/LibreNMS/Exceptions/"
+        }
+    },
+    "require": {
+        "php": "^8.4",
+        "ext-gd": "*",
+        "ext-intl": "*",
+        "librenms/plugin-interfaces": "^1.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.30",
+        "orchestra/testbench": "^11.0",
+        "phpunit/phpunit": "^13.0"
+    },
+    "suggest": {
+        "ext-snmp": "enables snmp2c:/snmp3: map targets (without it they render as no-data)",
+        "illuminate/support": "for the Laravel integration (provided by LibreNMS)"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "LibrenmsWeathermap\\WeathermapServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "lint": "pint --test",
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}

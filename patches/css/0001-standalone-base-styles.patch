@@ -1,0 +1,320 @@
+ED3: base styles for the standalone editor page (no Cacti theme main.css): toolbar bar, section titles, notices, and Bootstrap 3 control styles for dialogs
+
+Details: Cacti's main.css + jquery-ui.css unified the look of buttons, inputs and selects and supplied the toolbar/section bar
+colours and notice style; neither is loaded on this standalone page. The Bootstrap 3.4.1 design values LibreNMS uses are
+transferred as scoped body#mainView rules (bootstrap.css itself is not loaded, its global border-box breaks the toolbar tiles):
+.form-control inputs/selects/textareas, .btn-default buttons, .btn-primary dialog Save, .btn-danger delete buttons, 4px radius
+on dialogs, close button and ddslick boxes, panel-heading title bar. jQuery UI selectmenu triggers (.ui-selectmenu-button) are
+excluded from the button rules and styled like the selects; two-line ddslick selections keep their natural height; the link
+traffic interface picker has a chevron. The toolbar stays square.
+
+diff --git a/css/editor.css b/css/editor.css
+index 65a916a..b9dff2e 100644
+--- a/css/editor.css
++++ b/css/editor.css
+@@ -621,3 +621,305 @@ body#mainView .wm-icon-choice[aria-pressed="true"] {
+ }
+ #dlgNodeProperties .dlgSubButtons .ui-button,
+ #dlgLinkProperties .dlgSubButtons .ui-button { margin-left: 0; }
++
++/* LIBRENMS-PATCH: the editor is a standalone page without Cacti's theme main.css. Supply the few base rules it
++ * relied on: toolbar and section-title bars, readable text, a visible placement hint. */
++body#mainView {
++	background: #fff;
++	color: #333;
++	font-size: 12px;
++}
++body#mainView .cactiTableTitleRow {
++	background: #2b3a4a;
++	color: #fff;
++}
++/* section bars inside dialogs follow the panel look of the title bar (Bootstrap .panel-heading) and span the content */
++body#mainView .ui-dialog .cactiTableTitleRow {
++	background: #f5f5f5;
++	color: #333;
++	border: 1px solid #ddd;
++	border-radius: 3px;
++	font-weight: 600;
++	padding: 4px 6px;
++	box-sizing: border-box;
++}
++body#mainView .ui-dialog .dlgProperties table.cactiTable {
++	width: 100%;
++	box-sizing: border-box;
++}
++body#mainView .wm_warning {
++	margin: 6px;
++	padding: 6px 12px;
++	background: #fff6bf;
++	border: 1px solid #ffd324;
++	color: #333;
++}
++body#mainView #toolbar .wm-history-controls {
++	float: left;
++	padding: 0; /* the buttons are as tall as the 39px tiles; extra padding pushed them 12px down */
++}
++
++/* LIBRENMS-PATCH: control styles. Upstream relies on Cacti's theme main.css + jquery-ui.css to make buttons, inputs and
++ * selects look alike; the standalone page has neither, so the Bootstrap 3.4.1 values LibreNMS itself uses are
++ * transferred as scoped rules (bootstrap.css is NOT loaded: its global border-box would break the toolbar tiles).
++ * The toolbar stays square on purpose. The repeated #mainView raises specificity above the :not() chain above. */
++body#mainView {
++	--border-color: #ccc;            /* .form-control / .btn-default border */
++	--background: #fff;
++	--background-content: #fff;      /* .btn-default background */
++	--wm-field-text: #333;           /* .btn-default text */
++}
++
++/* dialog frame and title bar (Bootstrap .panel / .panel-heading) */
++body#mainView .ui-dialog {
++	border: 1px solid #ddd;
++	border-radius: 4px;
++	box-shadow: 0 5px 15px rgba(0, 0, 0, .5);
++}
++body#mainView .ui-dialog .ui-dialog-titlebar {
++	background: #f5f5f5;
++	color: #333;
++	border: 0;
++	border-bottom: 1px solid #ddd;
++	border-radius: 3px 3px 0 0;
++}
++body#mainView .ui-dialog .ui-dialog-buttonpane {
++	border-radius: 0 0 3px 3px;
++}
++body#mainView .ui-dialog .ui-dialog-titlebar-close {
++	background: #fff;
++	border: 1px solid #ccc;
++	border-radius: 4px;
++}
++body#mainView .ui-dialog .ui-dialog-titlebar-close:hover {
++	background: #e6e6e6;
++	border-color: #adadad;
++}
++
++/* inputs, selects, textareas (Bootstrap .form-control) */
++body#mainView .ui-dialog input:not([type]),
++body#mainView .ui-dialog input[type="text"],
++body#mainView .ui-dialog input[type="number"],
++body#mainView .ui-dialog input[type="search"],
++body#mainView .ui-dialog input[type="password"],
++body#mainView .ui-dialog input[type="url"],
++body#mainView .ui-dialog input[type="email"],
++body#mainView .ui-dialog select,
++body#mainView .ui-dialog textarea {
++	background-color: #fff;
++	color: #555;
++	border: 1px solid #ccc;
++	border-radius: 4px;
++	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
++	font-family: inherit;
++	font-size: 12px;
++	padding: 3px 6px;
++	transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
++	caret-color: auto; /* upstream hides the caret on every focused input (accessibility) */
++}
++/* one height for every single-line control: 26px, border-box, text centred (the traffic interface picker has its own
++ * id rule upstream, hence the repeated id; its right padding keeps the caret clear of the text) */
++body#mainView .ui-dialog input:not([type]),
++body#mainView .ui-dialog input[type="text"],
++body#mainView .ui-dialog input[type="number"],
++body#mainView .ui-dialog input[type="search"],
++body#mainView .ui-dialog input[type="password"],
++body#mainView .ui-dialog input[type="url"],
++body#mainView .ui-dialog input[type="email"],
++body#mainView .ui-dialog select,
++body#mainView#mainView#mainView #dlgLinkProperties #wm-link-source-picker {
++	height: 26px;
++	line-height: 18px;
++	box-sizing: border-box;
++}
++body#mainView .ui-dialog select {
++	-webkit-appearance: none;
++	-moz-appearance: none;
++	appearance: none;
++	padding: 3px 24px 3px 6px;
++	background-image: linear-gradient(45deg, transparent 50%, #555 50%), linear-gradient(135deg, #555 50%, transparent 50%);
++	background-position: calc(100% - 12px) 11px, calc(100% - 8px) 11px;
++	background-size: 4px 4px, 4px 4px;
++	background-repeat: no-repeat;
++}
++body#mainView .ui-dialog select[multiple],
++body#mainView .ui-dialog select[size]:not([size="1"]) {
++	height: auto;
++	background-image: none;
++	padding-right: 6px;
++}
++body#mainView#mainView#mainView #dlgLinkProperties #wm-link-source-picker {
++	padding: 3px 24px 3px 6px;
++	font-size: 12px;
++	text-overflow: ellipsis;
++	/* the picker is an autocomplete input: a chevron like the selects, clear of the ellipsised text (padding-right 24px) */
++	background-image: linear-gradient(45deg, transparent 50%, #555 50%), linear-gradient(135deg, #555 50%, transparent 50%);
++	background-position: calc(100% - 12px) 11px, calc(100% - 8px) 11px;
++	background-size: 4px 4px, 4px 4px;
++	background-repeat: no-repeat;
++}
++body#mainView .ui-dialog input:not([type]):focus,
++body#mainView .ui-dialog input[type="text"]:focus,
++body#mainView .ui-dialog input[type="number"]:focus,
++body#mainView .ui-dialog input[type="search"]:focus,
++body#mainView .ui-dialog input[type="password"]:focus,
++body#mainView .ui-dialog input[type="url"]:focus,
++body#mainView .ui-dialog input[type="email"]:focus,
++body#mainView .ui-dialog select:focus,
++body#mainView .ui-dialog textarea:focus {
++	border-color: #66afe9;
++	outline: 0;
++	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(102, 175, 233, .6);
++}
++body#mainView .ui-dialog input:disabled,
++body#mainView .ui-dialog select:disabled,
++body#mainView .ui-dialog textarea:disabled {
++	background-color: #eee;
++	cursor: not-allowed;
++}
++
++/* buttons (Bootstrap .btn-default). The colour chips (.wm-asset-swatches button) get their colour inline from
++ * editor.assets.js, so they are excluded from every colour rule below; they only keep a 1px border. The multiple #mainView
++ * raises the specificity above upstream !important rules. */
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.ui-button, button, input[type="button"], input[type="submit"]):not(.wm-asset-swatches button):not(.ui-selectmenu-button) {
++	background: #fff !important;
++	color: #333 !important;
++	border: 1px solid #ccc !important;
++	border-radius: 4px;
++	box-shadow: none;
++	font-weight: normal;
++	cursor: pointer;
++}
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.ui-button, button:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled)):not(.wm-asset-swatches button):not(.ui-selectmenu-button):is(:hover, :focus, :active) {
++	background: #e6e6e6 !important;
++	border-color: #adadad !important;
++	color: #333 !important;
++}
++/* single-line buttons: 26px like the inputs (not the close button, icon grid, note colours, 20px delete glyph buttons) */
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.ui-button, button, input[type="button"], input[type="submit"]):not(.wm-asset-swatches button):not(.ui-selectmenu-button):not(.ui-dialog-titlebar-close):not(.wm-icon-choice):not(.wm-note-colour):not(.wm-asset-delete):not(.wm-image-delete) {
++	box-sizing: border-box;
++	height: 26px;
++	min-height: 26px;
++	padding: 3px 10px;
++	line-height: 18px;
++	font-size: 12px;
++	display: inline-flex;
++	align-items: center;
++	justify-content: center;
++	vertical-align: middle;
++}
++/* colour chips keep their inline colour, a 1px border and a small radius */
++body#mainView .ui-dialog .wm-asset-swatches button {
++	border: 1px solid #adadad;
++	border-radius: 3px;
++	box-sizing: border-box;
++}
++/* primary actions: every dialog Save button (.wm_submit: tb_*_submit, the note Save) and the Manage Colors Save (Bootstrap .btn-primary) */
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.wm_submit, #wm-colours-save):not(.ui-selectmenu-button) {
++	background: #337ab7 !important;
++	border-color: #2e6da4 !important;
++	color: #fff !important;
++}
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.wm_submit, #wm-colours-save):not(.ui-selectmenu-button):is(:hover:not(:disabled), :focus, :active) {
++	background: #286090 !important;
++	border-color: #204d74 !important;
++	color: #fff !important;
++}
++/* destructive actions (Bootstrap .btn-danger) */
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(#node_delete, #link_delete, #note_delete, button.wm-delete-action, .wm-image-delete, .wm-asset-delete):not(.ui-selectmenu-button) {
++	background: #d9534f !important;
++	border: 1px solid #d43f3a !important;
++	color: #fff !important;
++	border-radius: 4px;
++}
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(#node_delete, #link_delete, #note_delete, button.wm-delete-action, .wm-image-delete, .wm-asset-delete):not(.ui-selectmenu-button):hover:not(:disabled) {
++	background: #c9302c !important;
++	border-color: #ac2925 !important;
++	color: #fff !important;
++}
++
++/* ddslick / icon chooser boxes: same border/radius as the inputs; one-line choices are 26px, two-line ones may grow */
++body#mainView .ui-dialog .dd-select,
++body#mainView .ui-dialog .dd-selected,
++body#mainView .ui-dialog .dd-options {
++	border-color: #ccc !important;
++	border-radius: 4px;
++}
++body#mainView .ui-dialog .dd-options { border-top-left-radius: 0; border-top-right-radius: 0; }
++body#mainView .ui-dialog .dd-option { border-color: #ccc !important; }
++body#mainView .ui-dialog .dd-select { box-sizing: border-box; min-height: 26px; }
++body#mainView .ui-dialog .dd-selected {
++	box-sizing: border-box;
++	min-height: 24px;
++	padding: 3px 24px 3px 6px;
++	line-height: 18px;
++	overflow: hidden;
++	text-overflow: ellipsis;
++}
++body#mainView .ui-dialog .dd-selected label { line-height: 18px; margin: 0; }
++/* a selection with an image and/or a description keeps its natural height (the 26px size rule also hits the .dd-selected
++ * button): block layout like upstream, no clipping, the caret (.dd-pointer, top 50%) stays centred on the right */
++body#mainView#mainView#mainView .ui-dialog .dd-selected:is(:has(.dd-selected-image), :has(.dd-selected-description)) {
++	display: block !important;
++	height: auto !important;
++	min-height: 26px !important;
++	overflow: visible;
++	text-align: left;
++	text-overflow: clip;
++}
++body#mainView .ui-dialog .dd-select:has(.dd-selected-image, .dd-selected-description) { height: auto; }
++
++/* jQuery UI selectmenu triggers (.ui-selectmenu-button also carries .ui-button, hence the exclusion in every button rule
++ * above): the form-control look of the selects, text left with ellipsis, caret on the right, upstream width kept */
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog .ui-selectmenu-button.ui-button {
++	position: relative;
++	display: inline-block;
++	box-sizing: border-box;
++	height: 26px;
++	min-height: 26px;
++	padding: 3px 24px 3px 6px;
++	line-height: 18px;
++	font-size: 12px;
++	font-weight: normal;
++	text-align: left;
++	vertical-align: middle;
++	background: #fff !important;
++	color: #555 !important;
++	border: 1px solid #ccc !important;
++	border-radius: 4px;
++	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
++	cursor: pointer;
++	transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
++}
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog .ui-selectmenu-button.ui-button:hover {
++	background: #fff !important;
++	border-color: #adadad !important;
++}
++body#mainView#mainView#mainView#mainView#mainView .ui-dialog .ui-selectmenu-button.ui-button:is(:focus, :focus-visible, .ui-selectmenu-button-open) {
++	background: #fff !important;
++	border-color: #66afe9 !important;
++	outline: 0;
++	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(102, 175, 233, .6);
++}
++body#mainView .ui-dialog .ui-selectmenu-button .ui-selectmenu-text {
++	display: block;
++	margin: 0;
++	overflow: hidden;
++	text-align: left;
++	text-overflow: ellipsis;
++	white-space: nowrap;
++}
++body#mainView .ui-dialog .ui-selectmenu-button .ui-selectmenu-icon.ui-icon {
++	position: absolute;
++	right: 8px;
++	top: 50%;
++	margin: -8px 0 0;
++	float: none;
++}
++body#mainView .wm-icon-grid .wm-icon-choice { border-color: #ccc; border-radius: 4px; }
++
++/* keyboard focus on the toolbar history buttons (the toolbar tiles are dark) */
++body#mainView #toolbar .wm-history-controls button:focus-visible {
++	outline: 2px solid #fff;
++	outline-offset: -3px;
++}

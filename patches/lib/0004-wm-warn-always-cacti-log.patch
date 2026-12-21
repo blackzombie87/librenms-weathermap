@@ -1,0 +1,18 @@
+B17: wm_warn always routes to cacti_log (no show_editor_startpage guard), so editor warnings reach the plugin logger
+
+diff --git a/lib/WeatherMap.functions.php b/lib/WeatherMap.functions.php
+index 29edb79..291923f 100644
+--- a/lib/WeatherMap.functions.php
++++ b/lib/WeatherMap.functions.php
+@@ -448,8 +448,9 @@ function wm_warn($string, $notice_only = false) {
+ 
+ 	$message .= ($weathermap_map == '' ? '' : $weathermap_map . ': ') . rtrim($string);
+ 
+-	// use Cacti's debug log, if we are running from the poller
+-	if (function_exists('cacti_log') && (!function_exists('show_editor_startpage'))) {
++	// LIBRENMS-PATCH: B17 - always route through cacti_log(): the editor defines show_editor_startpage(),
++	// which used to send its warnings to stderr instead of the plugin logger.
++	if (function_exists('cacti_log')) {
+ 		cacti_log($message, true, 'WEATHERMAP');
+ 	} else {
+ 		$stderr = fopen('php://stderr', 'w');

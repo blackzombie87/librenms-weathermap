@@ -1,0 +1,12 @@
+# Keep development-only files out of the Composer dist archive (what `lnms plugin:add` installs).
+/.github            export-ignore
+/.gitattributes     export-ignore
+/dev                export-ignore
+/docs/images        export-ignore
+/patches            export-ignore
+/scripts            export-ignore
+/tests              export-ignore
+/weathermap-local   export-ignore
+/phpunit.xml        export-ignore
+/pint.json          export-ignore
+/composer.lock      export-ignore

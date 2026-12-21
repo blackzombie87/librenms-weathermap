@@ -1,0 +1,39 @@
+C6: fping datasource takes its binary from $config['wm_fping']; Init() returns false (fping disabled) when it is empty
+
+diff --git a/lib/datasources/WeatherMapDataSource_fping.php b/lib/datasources/WeatherMapDataSource_fping.php
+index d7265aa..0949b1d 100644
+--- a/lib/datasources/WeatherMapDataSource_fping.php
++++ b/lib/datasources/WeatherMapDataSource_fping.php
+@@ -66,10 +66,19 @@ class WeatherMapDataSource_fping extends WeatherMapDataSource {
+ 	 * @return bool
+ 	 */
+ 	function Init(&$map) {
+-		//
+-		// You may need to change the line below to have something like "/usr/local/bin/fping" or "/usr/bin/fping" instead.
+-		//
+-		$this->fping_cmd = '/usr/local/sbin/fping';
++		global $config;
++
++		// LIBRENMS-PATCH: C6 - the fping binary comes from $config['wm_fping'] (absolute path, or '' when
++		// fping is not available/allowed). A missing key counts as empty: no fping, nothing is executed.
++		$this->fping_cmd = (isset($config['wm_fping']) && is_string($config['wm_fping'])) ? trim($config['wm_fping']) : '';
++
++		if ($this->fping_cmd === '') {
++			// Init() runs for every map, so this is only a debug line; a map that really uses an
++			// fping: TARGET gets the engine's own [WMWARN07] "recognised by a plugin that is unable to run".
++			wm_debug('FPing Init: no fping binary configured, fping: TARGETs are disabled [WMFPING05]');
++
++			return (false);
++		}
+ 
+ 		return (true);
+ 	}
+@@ -153,7 +162,7 @@ class WeatherMapDataSource_fping extends WeatherMapDataSource {
+ 					}
+ 				}
+ 			} else {
+-				wm_warn("FPing ReadData: Can't find fping executable. Check path at line 19 of WeatherMapDataSource_fping.php [WMFPING01]");
++				wm_warn("FPing ReadData: Can't find fping executable. Check the fping path in the LibreNMS settings. [WMFPING01]");
+ 			}
+ 		}
+ 

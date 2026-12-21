@@ -1,0 +1,76 @@
+ED7/B9: relative INCLUDE paths resolve against the main map's directory, then wm_configs_dir (leading configs/ accepted for migrated maps); include_allowed() still decides
+
+diff --git a/lib/WeatherMap.class.php b/lib/WeatherMap.class.php
+index 195c539..bb3b3a3 100644
+--- a/lib/WeatherMap.class.php
++++ b/lib/WeatherMap.class.php
+@@ -2283,6 +2283,48 @@ class WeatherMap extends WeatherMapBase {
+ 	 * @param string $path The directive's path, relative to the working directory.
+ 	 * @return bool Whether the file may be included.
+ 	 */
++	/**
++	 * LIBRENMS-PATCH: ED7/B9 - map configs live in $config['wm_configs_dir'], outside the engine tree that is
++	 * the working directory, so a relative INCLUDE is resolved against the main map's directory and then the
++	 * configs directory. A leading "configs/" (upstream layout, relative to the plugin dir) is accepted so
++	 * migrated maps keep working. Absolute paths are used as given. include_allowed() still decides.
++	 *
++	 * @param string $path The directive's path as written in the config.
++	 * @return string The path to check and read.
++	 */
++	function resolve_include_path($path) {
++		$path = trim($path);
++
++		if ($path === '' || preg_match('~^(?:/|[A-Za-z]:[\\\\/])~', $path)) {
++			return $path;
++		}
++
++		$bases = [];
++
++		if ($this->font_config_file !== '') {
++			$bases[] = dirname($this->font_config_file);
++		}
++
++		$bases[] = wm_configs_dir();
++		$names   = [$path];
++
++		if (strpos($path, 'configs/') === 0) {
++			$names[] = substr($path, strlen('configs/'));
++		}
++
++		foreach ($bases as $base) {
++			foreach ($names as $name) {
++				$candidate = rtrim($base, '/\\') . '/' . $name;
++
++				if (is_file($candidate)) {
++					return $candidate;
++				}
++			}
++		}
++
++		return $path;
++	}
++
+ 	function include_allowed($path) {
+ 		$real = realpath($path);
+ 
+@@ -2757,13 +2799,16 @@ class WeatherMap extends WeatherMapBase {
+ 					}
+ 					// include_allowed() resolves with realpath(), so a refused or missing
+ 					// path is never opened, and both give the same warning.
+-					if ($this->include_allowed($matches[1])) {
+-						wm_debug("Including '{$matches[1]}'");
++					// LIBRENMS-PATCH: ED7/B9 - relative INCLUDE resolves against the map dir / configs dir
++					$include_path = $this->resolve_include_path($matches[1]);
++
++					if ($this->include_allowed($include_path)) {
++						wm_debug("Including '{$include_path}'");
+ 
+-						$this->ReadConfig($matches[1], true);
++						$this->ReadConfig($include_path, true);
+ 						$last_seen = 'GLOBAL';
+ 					} else {
+-						if (realpath($matches[1]) !== false) {
++						if (realpath($include_path) !== false) {
+ 							$this->refused_includes[] = $matches[1];
+ 						}
+ 

@@ -1,0 +1,75 @@
+ED10: editor.js takes editor_url and the INFOURL prefix from the host page (wm_editor_url, wm_info_url_target); the return button goes to the validated same-origin map or manage URL (wm_manage_url)
+
+Details:
+- editor_url (line 19) and infoUrlTarget (23, 276-282): the Blade page sets window.wm_editor_url / window.wm_info_url_target from named routes.
+  editor.history.js, editor.assets.js read editor_url too, so no further patch is needed there.
+- wmEditorReturnUrl: data-return-map is rendered server-side from route('weathermap.show') or route('weathermap.manage.index');
+  accepted only when http(s) on this origin, else window.wm_manage_url. The button text comes from data-return-label.
+- Not patched on purpose (ED8): editor.picker.js wmEditorImageSrc resolves relative images/... against document.baseURI
+  (/plugin/weathermap/editor -> /plugin/weathermap/images/...), served by route weathermap.editor.images; editor.history.js
+  resolves js/editor.history.worker.js to /plugin/weathermap/js/..., served by route weathermap.editor.js.
+
+diff --git a/js/editor.js b/js/editor.js
+index e745ea3..1dca239 100644
+--- a/js/editor.js
++++ b/js/editor.js
+@@ -16,11 +16,13 @@ var selectedLink;
+ var graphTimer;
+ var graphClickTimer;
+ var graphOpen = false;
+-var editor_url = 'weathermap-cacti-plugin-editor.php';
++// LIBRENMS-PATCH: the page (editor.blade.php) sets wm_editor_url from route('weathermap.editor').
++var editor_url = window.wm_editor_url || 'weathermap-cacti-plugin-editor.php';
+ var imageWidth  = null;
+ var imageHeight = null;
+ var local_graph_id = null;
+-var infoUrlTarget = 'graph_view.php?action=preview&reset=true&style=selective&graph_list=';
++// LIBRENMS-PATCH: INFOURL prefix for a device node (the device overview URL minus the id), set by the page.
++var infoUrlTarget = window.wm_info_url_target || 'graph_view.php?action=preview&reset=true&style=selective&graph_list=';
+ 
+ function displayMessages() {
+ 	var error   = false;
+@@ -275,10 +277,13 @@ function initJS() {
+ 
+ 	graphPicker();
+ 
+-	if (infoUrlStyle == 0) {
+-		infoUrlTarget = 'graph_view.php?action=preview&reset=true&style=selective&graph_list=';
+-	} else {
+-		infoUrlTarget = 'graph.php?rra_id=all&local_graph_id=';
++	// LIBRENMS-PATCH: the host page supplies the INFOURL prefix (wm_info_url_target); keep it.
++	if (!window.wm_info_url_target) {
++		if (infoUrlStyle == 0) {
++			infoUrlTarget = 'graph_view.php?action=preview&reset=true&style=selective&graph_list=';
++		} else {
++			infoUrlTarget = 'graph.php?rra_id=all&local_graph_id=';
++		}
+ 	}
+ }
+ 
+@@ -406,13 +411,21 @@ function cleanupJS() {
+ }
+ 
+ // Rebuild return navigation from the allowed local pages and a validated map hash.
++// LIBRENMS-PATCH: the page renders data-return-map (map viewer or manage page) from named routes. Accept it only
++// when it is an http(s) URL on this origin, else fall back to the manage page (wm_manage_url).
+ function wmEditorReturnUrl(target) {
+-	if (target === 'weathermap-cacti-plugin-mgmt.php') {
+-		return 'weathermap-cacti-plugin-mgmt.php';
++	var fallback = window.wm_manage_url || '/';
++
++	try {
++		var url = new URL(String(target), window.location.href);
++		if ((url.protocol === 'http:' || url.protocol === 'https:') && url.origin === window.location.origin) {
++			return url.href;
++		}
++	} catch (error) {
++		// fall through
+ 	}
+ 
+-	var match = typeof target === 'string' ? /^weathermap-cacti-plugin\.php\?action=viewmap&id=([a-f0-9]{20,64})$/i.exec(target) : null;
+-	return 'weathermap-cacti-plugin.php' + (match ? '?action=viewmap&id=' + encodeURIComponent(match[1]) : '');
++	return fallback;
+ }
+ 
+ // Some WebKit layouts route image-map clicks to the image after scrolling.

@@ -1,0 +1,197 @@
+ED7: configs, uploads, history and image lookup use $config wm_configs_dir / wm_upload_dir / wm_history_dir / wm_image_roots instead of paths inside the engine tree or <cacti>/plugins/weathermap
+
+diff --git a/lib/WeatherMap.class.php b/lib/WeatherMap.class.php
+index 6a9651d..bad9d22 100644
+--- a/lib/WeatherMap.class.php
++++ b/lib/WeatherMap.class.php
+@@ -3774,7 +3774,8 @@ class WeatherMap extends WeatherMapBase {
+ 		$validate = function () use ($newAssets) {
+ 			foreach ($newAssets as $asset) {
+ 				if (preg_match('/\{[^}]+\}/', $asset)) continue;
+-				if (!is_file(dirname(__DIR__) . '/' . $asset)) {
++				// LIBRENMS-PATCH: ED7 - the asset may live in any image root (wm_image_roots), e.g. an upload.
++				if (wm_resolve_image_path($asset) === false) {
+ 					$this->config_asset_conflict = true;
+ 					return false;
+ 				}
+diff --git a/lib/WeatherMap.config.php b/lib/WeatherMap.config.php
+index bff1468..e5fc6eb 100644
+--- a/lib/WeatherMap.config.php
++++ b/lib/WeatherMap.config.php
+@@ -46,7 +46,8 @@ function logicalPath($filename) {
+  * @return resource|false The exclusive lock handle, or false on failure.
+  */
+ function acquire($directory = null, $blocking = true) {
+-	$directory = realpath($directory ?? dirname(__DIR__) . '/configs');
++	// LIBRENMS-PATCH: ED7 - the default directory is $config['wm_configs_dir'] (weathermap-core/configs when unset).
++	$directory = realpath($directory ?? (function_exists('wm_configs_dir') ? \wm_configs_dir() : dirname(__DIR__) . '/configs'));
+ 	if ($directory === false) return false;
+ 	$path = $directory . '/.weathermap-config.lock';
+ 	if (!is_writable($directory) && !file_exists($path) && !is_link($path)) return false;
+diff --git a/lib/editor.actions.php b/lib/editor.actions.php
+index eba5d9a..9611fcd 100644
+--- a/lib/editor.actions.php
++++ b/lib/editor.actions.php
+@@ -1231,13 +1231,12 @@ function displayFontSamples($mapfile) {
+  * @return void
+  */
+ function fixMapBackgroundAndImages(&$map) {
+-	global $config;
+-
+ 	// build up the editor's list of used images
++	// LIBRENMS-PATCH: ED7 - look the images up in every image root (wm_image_roots), not below <cacti>/plugins/weathermap.
+ 	if ($map->background != '') {
+ 		// Update the location of the backgrounds
+-		if (!file_exists($config['base_path'] . '/plugins/weathermap/' . $map->background)) {
+-			if (file_exists($config['base_path'] . '/plugins/weathermap/images/backgrounds/' . basename($map->background))) {
++		if (wm_resolve_image_path($map->background) === false) {
++			if (wm_resolve_image_path('images/backgrounds/' . basename($map->background)) !== false) {
+ 				$map->background = 'images/backgrounds/' . basename($map->background);
+ 			}
+ 		}
+@@ -1246,8 +1245,8 @@ function fixMapBackgroundAndImages(&$map) {
+ 	foreach ($map->nodes as $n) {
+ 		if ($n->iconfile != '' && ! preg_match('/^(none|nink|inpie|outpie|box|rbox|gauge|round)$/', $n->iconfile)) {
+ 			// Update the location of the objects
+-			if (!file_exists($config['base_path'] . '/plugins/weathermap/' . $n->iconfile)) {
+-				if (file_exists($config['base_path'] . '/plugins/weathermap/images/objects/' . basename($n->iconfile))) {
++			if (wm_resolve_image_path($n->iconfile) === false) {
++				if (wm_resolve_image_path('images/objects/' . basename($n->iconfile)) !== false) {
+ 					$map->used_images[] = 'images/objects/' . basename($n->iconfile);
+ 				}
+ 			}
+@@ -1323,7 +1322,7 @@ function wm_editor_assets($mapfile, $action) {
+ 			if (!$lock) throw new RuntimeException(wm__('Could not lock map configurations.', 'weathermap'));
+ 			$referenceLocks = [];
+ 			try {
+-				$references = wm_asset_locked_reference_index(dirname(__DIR__) . '/configs', $referenceLocks);
++				$references = wm_asset_locked_reference_index(wm_configs_dir() /* LIBRENMS-PATCH: ED7 */, $referenceLocks);
+ 				if (wm_asset_image_users($name, get_nfilter_request_var('image_kind'), $references)) throw new InvalidArgumentException(wm__('This image is still referenced by a map configuration.', 'weathermap'));
+ 				if (!is_file($path) || !unlink($path)) throw new RuntimeException(wm__('Could not delete the image.', 'weathermap'));
+ 			} finally {
+diff --git a/lib/editor.assets.php b/lib/editor.assets.php
+index 65ad26e..dea3667 100644
+--- a/lib/editor.assets.php
++++ b/lib/editor.assets.php
+@@ -32,7 +32,8 @@
+  */
+ function wm_asset_directory($kind, $root = null) {
+ 	if (!in_array($kind, ['objects', 'backgrounds'], true)) throw new InvalidArgumentException(wm__('Invalid image category.', 'weathermap'));
+-	$parent = ($root ?? dirname(__DIR__)) . '/images';
++	// LIBRENMS-PATCH: ED7 - uploads live below $config['wm_upload_dir'], not in the (read-only) engine tree.
++	$parent = ($root ?? wm_upload_dir()) . '/images';
+ 	$dir = $parent . '/' . $kind;
+ 	if (is_link($parent) || is_link($dir)) throw new InvalidArgumentException(wm__('Symbolic links cannot be managed here.', 'weathermap'));
+ 	return $dir;
+@@ -125,7 +126,8 @@ function wm_asset_image_reference_index(&$directories = null) {
+ 	$references = [];
+ 	$queue = [];
+ 	$root = dirname(__DIR__);
+-	$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root . '/configs', FilesystemIterator::SKIP_DOTS));
++	// LIBRENMS-PATCH: ED7 - map configurations live in $config['wm_configs_dir'].
++	$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(wm_configs_dir(), FilesystemIterator::SKIP_DOTS));
+ 	foreach ($iterator as $file) if ($file->isFile() && strtolower($file->getExtension()) === 'conf') $queue[] = $file->getPathname();
+ 	$seen = [];
+ 	while ($queue) {
+@@ -236,7 +238,8 @@ function wm_asset_image_url($path) {
+ function wm_asset_library_images($kind, $root = null) {
+ 	// Raises the shared invalid-category error for anything but the two libraries.
+ 	if (!in_array($kind, ['objects', 'backgrounds'], true)) wm_asset_directory($kind);
+-	$parent = ($root ?? dirname(__DIR__)) . '/images';
++	// LIBRENMS-PATCH: ED7 - the managed library is the upload directory; pass a root to list another one.
++	$parent = ($root ?? wm_upload_dir()) . '/images';
+ 	$dir = $parent . '/' . $kind;
+ 	$linkedDir = is_link($parent) || is_link($dir);
+ 	$images = [];
+diff --git a/lib/editor.history.php b/lib/editor.history.php
+index 553cb3b..6f469f1 100644
+--- a/lib/editor.history.php
++++ b/lib/editor.history.php
+@@ -32,10 +32,16 @@ require_once __DIR__ . '/WeatherMap.config.php';
+  * an older graph request overwrite a newly recorded action.
+  */
+ function storagePath() {
++	global $config;
++
+ 	if (session_id() === '') throw new \RuntimeException(wm__('An active session is required for Undo and Redo.', 'weathermap'));
+-	$directory = sys_get_temp_dir() . '/weathermap-history-' . hash('sha256', __DIR__);
+-	if (!is_dir($directory) && !@mkdir($directory, 0700) && !is_dir($directory)) throw new \RuntimeException(wm__('Could not create private map history storage.', 'weathermap'));
+-	if (is_link($directory) || (fileperms($directory) & 0077) !== 0 || (function_exists('posix_geteuid') && fileowner($directory) !== posix_geteuid())) throw new \RuntimeException(wm__('Map history storage is not private.', 'weathermap'));
++	// LIBRENMS-PATCH: ED7 - history lives in $config['wm_history_dir'] (below the plugin's storage tree).
++	// That directory is owned by the plugin and not web-accessible, so the 0700/owner check of the
++	// shared temp-dir fallback is not applied to it; snapshot names are the sha256 of the session id.
++	$configured = isset($config['wm_history_dir']) && is_string($config['wm_history_dir']) && $config['wm_history_dir'] !== '' ? rtrim($config['wm_history_dir'], '/\\') : null;
++	$directory = $configured ?? sys_get_temp_dir() . '/weathermap-history-' . hash('sha256', __DIR__);
++	if (!is_dir($directory) && !@mkdir($directory, 0700, $configured !== null) && !is_dir($directory)) throw new \RuntimeException(wm__('Could not create private map history storage.', 'weathermap'));
++	if (is_link($directory) || ($configured === null && ((fileperms($directory) & 0077) !== 0 || (function_exists('posix_geteuid') && fileowner($directory) !== posix_geteuid())))) throw new \RuntimeException(wm__('Map history storage is not private.', 'weathermap'));
+ 	return $directory . '/' . hash('sha256', session_id()) . '.json';
+ }
+ 
+@@ -241,7 +247,7 @@ function restore($mapfile, $current, $target, $lock) {
+ 	$assets = array_diff($target['assets'], $current['assets']);
+ 	$validate = function() use ($assets) {
+ 		foreach ($assets as $asset) {
+-			if (!preg_match('/\{[^}]+\}/', $asset) && !is_file(dirname(__DIR__) . '/' . $asset)) return false;
++			if (!preg_match('/\{[^}]+\}/', $asset) && wm_resolve_image_path($asset) === false) return false; // LIBRENMS-PATCH: ED7 - search every image root
+ 		}
+ 		return true;
+ 	};
+diff --git a/lib/editor.inc.php b/lib/editor.inc.php
+index 0960e04..ee57f67 100644
+--- a/lib/editor.inc.php
++++ b/lib/editor.inc.php
+@@ -773,11 +773,36 @@ function extract_with_validation($array, $paramarray, $prefix = '') {
+  * @return string[] Paths such as images/objects/<name>, in filename order.
+  */
+ function get_imagelist($imagedir) {
+-	global $config;
++	return array_column(wm_editor_library_images($imagedir), 'path');
++}
+ 
++/**
++ * LIBRENMS-PATCH: ED7 - list one image library across all image roots (wm_image_roots).
++ *
++ * Replaces the <cacti>/plugins/weathermap base-path assumption. Roots are searched in order;
++ * the first root that has a given images/<kind>/<name> wins, so an uploaded overlay file is
++ * addressable by the same relative name as a bundled one.
++ *
++ * @param  string      $kind The objects or backgrounds library.
++ * @param  string|null $root List only this root instead of all image roots.
++ * @return array[] Entries as wm_asset_library_images() returns them, first root first, de-duplicated by path.
++ */
++function wm_editor_library_images($kind, $root = null) {
+ 	require_once __DIR__ . '/editor.assets.php';
+ 
+-	return array_column(wm_asset_library_images($imagedir, $config['base_path'] . '/plugins/weathermap'), 'path');
++	$images = [];
++	$seen   = [];
++
++	foreach ($root !== null ? [$root] : wm_image_roots() as $library_root) {
++		foreach (wm_asset_library_images($kind, $library_root) as $image) {
++			if (!isset($seen[$image['path']])) {
++				$seen[$image['path']] = true;
++				$images[]             = $image;
++			}
++		}
++	}
++
++	return $images;
+ }
+ 
+ /**
+@@ -792,14 +817,10 @@ function get_imagelist($imagedir) {
+  * @return array[] Entries {kind, name, url, path} sorted by path.
+  */
+ function wm_editor_image_options($kind, $used = [], $root = null) {
+-	global $config;
+-
+-	require_once __DIR__ . '/editor.assets.php';
+-
+ 	$entries = [];
+ 	$paths   = [];
+ 
+-	foreach (wm_asset_library_images($kind, $root ?? $config['base_path'] . '/plugins/weathermap') as $image) {
++	foreach (wm_editor_library_images($kind, $root) as $image) {
+ 		$entries[] = ['kind' => $kind, 'name' => $image['name'], 'url' => $image['url'], 'path' => $image['path']];
+ 		$paths[$image['path']] = true;
+ 	}

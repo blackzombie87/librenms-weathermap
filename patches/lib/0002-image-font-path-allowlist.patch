@@ -1,0 +1,306 @@
+B9: ICON, BACKGROUND and FONTDEFINE paths must resolve (realpath) below the image roots / docs/example / map dir with an allowlisted extension; INCLUDE dir follows wm_configs_dir; editor rejects icon/background names outside the roots
+
+diff --git a/lib/WeatherMap.class.php b/lib/WeatherMap.class.php
+index a5b3217..6a9651d 100644
+--- a/lib/WeatherMap.class.php
++++ b/lib/WeatherMap.class.php
+@@ -2288,7 +2288,8 @@ class WeatherMap extends WeatherMapBase {
+ 			return false;
+ 		}
+ 
+-		$roots = [realpath(dirname(__DIR__) . '/configs')];
++		// LIBRENMS-PATCH: ED7 - the configs directory is $config['wm_configs_dir'] (weathermap-core/configs when unset).
++		$roots = [realpath(wm_configs_dir())];
+ 
+ 		if ($this->font_config_file !== '') {
+ 			$roots[] = realpath(dirname($this->font_config_file));
+@@ -3080,7 +3081,9 @@ class WeatherMap extends WeatherMapBase {
+ 				if (preg_match('/^\s*FONTDEFINE\s+(\d+)\s+(\S+)\s+(\d+)\s*$/i', $buffer, $matches)) {
+ 					if (function_exists('imagettfbbox') && function_exists('imagettftext')) {
+ 						// test if this font is valid, before adding it to the font table...
+-						$bounds = imagettfbbox((float)$matches[3], 0, wm_font_file($matches[2], $is_include ? $this->font_config_file : $filename), 'Ignore me');
++						// LIBRENMS-PATCH: B9 - only ttf/otf files in docs/example or the map's own directory are opened.
++						$font_path = wm_resolve_font_path($matches[2], $is_include ? $this->font_config_file : $filename, ['ttf', 'otf']);
++						$bounds    = $font_path !== false ? imagettfbbox((float)$matches[3], 0, $font_path, 'Ignore me') : false;
+ 
+ 						if (isset($bounds[0])) {
+ 							$this->fonts[$matches[1]] = new WMFont();
+@@ -3101,7 +3104,9 @@ class WeatherMap extends WeatherMapBase {
+ 				// GD font definition (no size here)
+ 				if (preg_match('/^\s*FONTDEFINE\s+(\d+)\s+(\S+)\s*$/i', $buffer, $matches)) {
+ 					// imageloadfont() follows stream wrappers, so only a local file is loaded.
+-					$newfont = wm_is_local_target_path($matches[2]) ? imageloadfont($matches[2]) : false;
++					// LIBRENMS-PATCH: B9 - only .gdf files in docs/example or the map's own directory are loaded.
++					$gd_font_path = wm_resolve_font_path($matches[2], $is_include ? $this->font_config_file : $filename, ['gdf']);
++					$newfont      = $gd_font_path !== false ? imageloadfont($gd_font_path) : false;
+ 
+ 					if ($newfont) {
+ 						$this->fonts[$matches[1]] = new WMFont();
+@@ -3886,9 +3891,11 @@ class WeatherMap extends WeatherMapBase {
+ 
+ 		// do the basic prep work
+ 		if ($this->background != '') {
+-			// A URL here would make the renderer open a network connection.
+-			if (wm_is_local_target_path($this->background) && is_readable($this->background)) {
+-				$bgimage = imagecreatefromfile($this->background);
++			// LIBRENMS-PATCH: B9 - the background must resolve below an image root and be a png, jpg, jpeg or gif.
++			$background_path = wm_resolve_image_path($this->background);
++
++			if ($background_path !== false) {
++				$bgimage = imagecreatefromfile($background_path);
+ 
+ 				if (!$bgimage) {
+ 					wm_warn('Failed to open background image.  One possible reason: Is your BACKGROUND really a PNG?');
+@@ -3899,7 +3906,7 @@ class WeatherMap extends WeatherMapBase {
+ 					}
+ 				}
+ 			} else {
+-				wm_warn('Your background image file could not be read. Check the filename, and permissions, for ' . $this->background);
++				wm_warn('Your background image file could not be read, or is not a png, jpg or gif inside an image directory. Check the filename, and permissions, for ' . $this->background);
+ 			}
+ 		}
+ 
+diff --git a/lib/WeatherMap.functions.php b/lib/WeatherMap.functions.php
+index 112873a..29edb79 100644
+--- a/lib/WeatherMap.functions.php
++++ b/lib/WeatherMap.functions.php
+@@ -189,6 +189,170 @@ function wm_is_local_target_path($target) {
+ 		&& !preg_match('#^[\\\\/]{2}#', $target);
+ }
+ 
++/**
++ * LIBRENMS-PATCH: B9/ED7 - ordered list of image roots, as real paths.
++ *
++ * Reads $config['wm_image_roots'] (set by the plugin's EngineBoot). When the key is
++ * missing the only root is the engine tree itself, which is what upstream used.
++ * Every root holds images/{objects,backgrounds,icons}; earlier roots win.
++ *
++ * @return string[] Existing directories, as realpath() returns them.
++ */
++function wm_image_roots() {
++	global $config;
++
++	$roots = (isset($config['wm_image_roots']) && is_array($config['wm_image_roots'])) ? $config['wm_image_roots'] : [dirname(__DIR__)];
++	$real  = [];
++
++	foreach ($roots as $root) {
++		$path = is_string($root) && $root !== '' ? realpath($root) : false;
++
++		if ($path !== false && is_dir($path)) {
++			$real[] = $path;
++		}
++	}
++
++	return array_values(array_unique($real));
++}
++
++/**
++ * LIBRENMS-PATCH: ED7 - directory that holds the map .conf files (and the editor lock/temp files).
++ * Falls back to the upstream location, <engine tree>/configs, when $config['wm_configs_dir'] is unset.
++ *
++ * @return string Directory path (not checked for existence).
++ */
++function wm_configs_dir() {
++	global $config;
++
++	if (isset($config['wm_configs_dir']) && is_string($config['wm_configs_dir']) && $config['wm_configs_dir'] !== '') {
++		return rtrim($config['wm_configs_dir'], '/\\');
++	}
++
++	return dirname(__DIR__) . '/configs';
++}
++
++/**
++ * LIBRENMS-PATCH: ED7 - directory that receives uploaded images (images/{objects,backgrounds} below it).
++ * Falls back to the engine tree when $config['wm_upload_dir'] is unset (upstream behaviour).
++ *
++ * @return string Directory path (not checked for existence).
++ */
++function wm_upload_dir() {
++	global $config;
++
++	if (isset($config['wm_upload_dir']) && is_string($config['wm_upload_dir']) && $config['wm_upload_dir'] !== '') {
++		return rtrim($config['wm_upload_dir'], '/\\');
++	}
++
++	return dirname(__DIR__);
++}
++
++/**
++ * LIBRENMS-PATCH: B9 - is a real path inside one of the given directories?
++ *
++ * Plain prefix test with a trailing separator, so /a/images2 is not inside /a/images.
++ *
++ * @param string   $real Path as realpath() returned it.
++ * @param string[] $dirs Directories to test against; each is resolved with realpath().
++ * @return bool
++ */
++function wm_path_is_within($real, $dirs) {
++	foreach ($dirs as $dir) {
++		$base = is_string($dir) ? realpath($dir) : false;
++
++		if ($base !== false && strpos($real, rtrim($base, '/\\') . DIRECTORY_SEPARATOR) === 0) {
++			return true;
++		}
++	}
++
++	return false;
++}
++
++/**
++ * LIBRENMS-PATCH: B9 - resolve an ICON or BACKGROUND name to a file the renderer may open.
++ *
++ * A relative name is looked up below every image root in order (so an uploaded
++ * images/objects/x.png is found under the same name as a bundled one). The real path
++ * must be a readable file with a png, jpg, jpeg or gif extension inside <root>/images.
++ * An absolute path is only accepted when it lands there too, so /etc/passwd and
++ * ../ escapes are refused. URLs and UNC paths are refused as before.
++ *
++ * @param mixed $file The ICON or BACKGROUND value.
++ * @return string|false Real path, or false when the image is missing or not allowed.
++ */
++function wm_resolve_image_path($file) {
++	if (!wm_is_local_target_path($file)) {
++		return false;
++	}
++
++	$roots = wm_image_roots();
++
++	if (preg_match('~^(?:/|[A-Za-z]:[\\\\/])~', $file)) {
++		$candidates = [$file];
++	} else {
++		$candidates = [];
++
++		foreach ($roots as $root) {
++			$candidates[] = $root . '/' . $file;
++		}
++	}
++
++	$allowed = array_map(function ($root) { return $root . '/images'; }, $roots);
++
++	foreach ($candidates as $candidate) {
++		$real = realpath($candidate);
++
++		if ($real === false || !is_file($real) || !is_readable($real)) {
++			continue;
++		}
++
++		if (!in_array(strtolower(pathinfo($real, PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg', 'gif'], true)) {
++			continue;
++		}
++
++		if (wm_path_is_within($real, $allowed)) {
++			return $real;
++		}
++	}
++
++	return false;
++}
++
++/**
++ * LIBRENMS-PATCH: B9 - resolve a FONTDEFINE file to a font the renderer may open.
++ *
++ * The real path must be a readable file with one of $extensions inside the bundled
++ * docs/example directory, the map's own directory or the configs directory.
++ *
++ * @param mixed    $file       The FONTDEFINE filename.
++ * @param string   $configfile The map (or included) configuration file, when known.
++ * @param string[] $extensions Allowed lower-case extensions.
++ * @return string|false Real path, or false when the font is missing or not allowed.
++ */
++function wm_resolve_font_path($file, $configfile = '', $extensions = ['ttf', 'otf']) {
++	if (!wm_is_local_target_path($file)) {
++		return false;
++	}
++
++	$real = realpath(wm_font_file($file, (string) $configfile));
++
++	if ($real === false || !is_file($real) || !is_readable($real)) {
++		return false;
++	}
++
++	if (!in_array(strtolower(pathinfo($real, PATHINFO_EXTENSION)), $extensions, true)) {
++		return false;
++	}
++
++	$allowed = [dirname(__DIR__) . '/docs/example', wm_configs_dir()];
++
++	if ($configfile !== '' && $configfile !== null) {
++		$allowed[] = dirname($configfile);
++	}
++
++	return wm_path_is_within($real, $allowed) ? $real : false;
++}
++
+ /**
+  * Convert the snmp_timeout hint, documented in microseconds, to the
+  * milliseconds that cacti_snmp_get() takes.
+diff --git a/lib/WeatherMapNode.class.php b/lib/WeatherMapNode.class.php
+index 1d1b4ef..8d3fbd6 100644
+--- a/lib/WeatherMapNode.class.php
++++ b/lib/WeatherMapNode.class.php
+@@ -635,12 +635,15 @@ class WeatherMapNode extends WeatherMapItem {
+ 			} else {
+ 				$this->iconfile = $map->ProcessString($this->iconfile, $this);
+ 
+-				// A URL here would make the renderer open a network connection.
+-				if (wm_is_local_target_path($this->iconfile) && is_readable($this->iconfile)) {
++				// LIBRENMS-PATCH: B9 - the icon must resolve below an image root (wm_image_roots) and be
++				// a png, jpg, jpeg or gif. Anything else (absolute paths, ../, URLs) is warned about and skipped.
++				$icon_path = wm_resolve_image_path($this->iconfile);
++
++				if ($icon_path !== false) {
+ 					imagealphablending($image, true);
+ 					// draw the supplied icon, instead of the labelled box
+ 
+-					$icon_im = imagecreatefromfile($this->iconfile);
++					$icon_im = imagecreatefromfile($icon_path);
+ 					// $icon_im = imagecreatefrompng($this->iconfile);
+ 
+ 					if (function_exists('imagefilter') && isset($colicon) && $this->get_hint('use_imagefilter') == 1) {
+@@ -681,7 +684,7 @@ class WeatherMapNode extends WeatherMapItem {
+ 						wm_warn('Couldn\'t open ICON: \'' . $this->iconfile . '\' - is it a PNG, JPEG or GIF? [WMWARN37]');
+ 					}
+ 				} elseif ($this->iconfile != 'none') {
+-					wm_warn('ICON \'' . $this->iconfile . '\' does not exist, or is not readable. Check path and permissions. [WMWARN38]');
++					wm_warn('ICON \'' . $this->iconfile . '\' does not exist, is not readable, or is not a png, jpg or gif inside an image directory. Check path and permissions. [WMWARN38]');
+ 				}
+ 			}
+ 
+diff --git a/lib/editor.actions.php b/lib/editor.actions.php
+index 9fa52c0..eba5d9a 100644
+--- a/lib/editor.actions.php
++++ b/lib/editor.actions.php
+@@ -427,7 +427,17 @@ function setNodeProperties($mapfile) {
+ 	} elseif (get_nfilter_request_var('node_iconfilename') == '--AICON--') {
+ 		// $map->nodes[$new_node_name]->iconfile = '--AICON--';
+ 	} else {
+-		$iconfile                             = str_replace(["\r", "\n"], '', stripslashes(get_nfilter_request_var('node_iconfilename')));
++		$iconfile = str_replace(["\r", "\n"], '', stripslashes(get_nfilter_request_var('node_iconfilename')));
++
++		// LIBRENMS-PATCH: B9 - refuse icon names that do not resolve below an image root (nothing is saved).
++		// The built-in artificial icon types and the node's unchanged current value pass through
++		// (the renderer applies the same check when it draws).
++		if (!preg_match('/^(none|nink|inpie|outpie|box|rbox|gauge|round)$/', $iconfile) && $iconfile !== $map->nodes[$new_node_name]->iconfile && wm_resolve_image_path($iconfile) === false) {
++			http_response_code(422);
++
++			return;
++		}
++
+ 		$map->nodes[$new_node_name]->iconfile = $iconfile;
+ 	}
+ 
+@@ -555,6 +565,13 @@ function setMapProperties($mapfile) {
+ 		$map->background = '';
+ 	} else {
+ 		$map->background = wm_editor_sanitize_file(stripslashes(get_nfilter_request_var('map_bgfile')), ['png', 'jpg', 'gif', 'jpeg']);
++
++		// LIBRENMS-PATCH: B9 - refuse background names that do not resolve below an image root (nothing is saved).
++		if ($map->background != '' && wm_resolve_image_path($map->background) === false) {
++			http_response_code(422);
++
++			return;
++		}
+ 	}
+ 
+ 	$background_sizing = get_nfilter_request_var('map_background_sizing');

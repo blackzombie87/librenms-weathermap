@@ -1,0 +1,10 @@
+/vendor/
+.DS_Store
+.ref/
+.phpunit.cache/
+.phpunit.result.cache
+/build/
+/coverage/
+/tests/output/
+.pint.cache
+/.claude/

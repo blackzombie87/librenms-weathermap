@@ -1,0 +1,138 @@
+ED9/ED10: graph/device picker uses editor_url, the wmGraphUrls adapter (LibreNMS port ids) and a wm-picked item for device_id
+
+Details:
+- Add/Replace handlers (editor.picker.js:42-86): numeric port id for the link picker, wmPickerNodeTarget() for the node picker
+  (port item -> hover graph + click destination, device item -> click destination only). infoUrlStyle is no longer used.
+- :105-110 request URL starts from editor_url instead of the Cacti script name.
+- select handler: link picker value is the numeric port id (local_graph_id); the picked item is kept as data('wm-picked'),
+  so an optional item.device_id (not in contract A7, see WP-10 report) yields the device port page as click destination.
+
+diff --git a/js/editor.picker.js b/js/editor.picker.js
+index 71d212a..ef26d63 100644
+--- a/js/editor.picker.js
++++ b/js/editor.picker.js
+@@ -1,6 +1,28 @@
+ // Graph and node icon pickers for the map editor; loaded after editor.js.
+ /* global graphOpen, graphTimer, graphClickTimer -- shared editor state declared in editor.js */
+ 
++/**
++ * LIBRENMS-PATCH (ED9): resolve the node picker's current choice to the URLs it sets.
++ * A port item (`librenms:port:N`) sets a hover graph and its click destination; a device item (its id is the
++ * device overview URL) sets the click destination only.
++ *
++ * @param {jQuery} field The hidden picker value field (#node_picker).
++ * @returns {?{hover: string, info: string}} Null when nothing usable is selected.
++ */
++function wmPickerNodeTarget(field) {
++	var value = String(field.val() || '');
++	var picked = field.data('wm-picked') || {};
++	var port = /^librenms:port:([1-9][0-9]*)$/.exec(value);
++
++	if (port) {
++		return {hover: wmGraphUrls.hover(port[1]), info: wmGraphUrls.info(port[1], picked.device_id)};
++	}
++	if (/^(https?:\/\/|\/)[^\s]*$/.test(value)) {
++		return {hover: '', info: value};
++	}
++	return null;
++}
++
+ /**
+  * Replace each `.selectmenu-ajax` input with a searchable, paged graph
+  * picker and its Add and Replace buttons.
+@@ -39,38 +61,24 @@ function graphPicker() {
+ 		$('#' + id + '_rep').text($(this).attr('data-replace-label') || 'Replace');
+ 		$('#' + id + '_input').attr('aria-label', $(this).attr('aria-label') || $(this).closest('tr').find('td:first').text());
+ 
++		// LIBRENMS-PATCH (ED9): the picker "graph id" is a LibreNMS port id (item id 'librenms:port:N',
++		// local_graph_id N); URLs come from the host adapter window.wmGraphUrls (editor.blade.php).
+ 		$('#' + id + '_add').off('click').on('click', function() {
+-			var hover   = 'graph_image.php?local_graph_id=';;
+-			var infourl = infoUrlTarget;
+-
+ 			if (id == 'link_target_picker') {
+ 				wmApplyLinkTrafficSource();
+-			} else {
+-				var hover   = 'graph_image.php?local_graph_id=';;
+-				var infourl = infoUrlTarget;
++			} else if (id == 'link_picker') {
++				var target = String($('#' + id).val() || '');
++				if (!/^[1-9][0-9]*$/.test(target)) return;
++				wmSetLinkExtraHover(wmLinkCompactHoverUrl(wmGraphUrls.hover(target)), false);
++			} else if (id == 'node_picker') {
++				var choice = wmPickerNodeTarget($('#' + id));
++				if (!choice) return;
+ 
+-				if (id == 'link_picker') {
+-					var target = String($('#' + id).val() || '');
+-					if (!/^[1-9][0-9]*$/.test(target)) return;
+-					var graphUrl = new URL(hover + target, new URL('../../', window.location.href));
+-					wmSetLinkExtraHover(wmLinkCompactHoverUrl(graphUrl.pathname + graphUrl.search), false);
+-				} else if (id == 'node_picker') {
+-					var target = $('#' + id).val();
++				if (choice.hover) {
+ 					var ehover = $('#node_hover').val();
+-					var einfo  = $('#node_infourl').val();
+-
+-					if (einfo == '') {
+-						einfo = infourl;
+-					}
+-
+-					$('#node_hover').val(ehover + (ehover != '' ? ' ':'') + hover + target);
+-
+-					if (infoUrlStyle == 0) {
+-						$('#node_infourl').val(einfo + (einfo != '' ? ',':'') + target);
+-					} else {
+-						$('#node_infourl').val(infourl + target);
+-					}
++					$('#node_hover').val(ehover + (ehover != '' ? ' ' : '') + choice.hover);
+ 				}
++				$('#node_infourl').val(choice.info);
+ 			}
+ 		});
+ 
+@@ -78,11 +86,13 @@ function graphPicker() {
+ 			if (id == 'link_picker') {
+ 				var target = String($('#' + id).val() || '');
+ 				if (!/^[1-9][0-9]*$/.test(target)) return;
+-				var graphUrl = new URL('graph_image.php?local_graph_id=' + target, new URL('../../', window.location.href));
+-				wmSetLinkExtraHover(wmLinkCompactHoverUrl(graphUrl.pathname + graphUrl.search), true);
++				wmSetLinkExtraHover(wmLinkCompactHoverUrl(wmGraphUrls.hover(target)), true);
+ 			} else if (id == 'node_picker') {
+-				$('#node_hover').val('graph_image.php?local_graph_id=' + $('#' + id).val());
+-				$('#node_infourl').val(infoUrlTarget + $('#' + id).val());
++				var choice = wmPickerNodeTarget($('#' + id));
++				if (!choice) return;
++
++				if (choice.hover) $('#node_hover').val(choice.hover);
++				$('#node_infourl').val(choice.info);
+ 			}
+ 		});
+ 
+@@ -102,7 +112,8 @@ function graphPicker() {
+ 				pickerTerm = request.term;
+ 				pickerTemplate = template;
+ 
+-				var url = 'weathermap-cacti-plugin-editor.php' +
++				// LIBRENMS-PATCH: editor endpoint from the page (route('weathermap.editor')).
++				var url = editor_url +
+ 					'?mapname=' + encodeURIComponent($('#mapname').val()) +
+ 					'&action=' + action +
+ 					'&term=' + encodeURIComponent(request.term) +
+@@ -132,10 +143,14 @@ function graphPicker() {
+ 					return false;
+ 				}
+ 				$('#' + id + '_input').val(ui.item.label);
+-				if (id === 'link_picker') $(this).data('wm-graph-choice', ui.item);
++				// LIBRENMS-PATCH (ED9): the link graph picker works with the numeric port id.
++				if (id === 'link_picker') {
++					$(this).data('wm-graph-choice', ui.item.local_graph_id > 0 ? $.extend({}, ui.item, {id: String(ui.item.local_graph_id)}) : ui.item);
++				}
++				$('#' + id).data('wm-picked', ui.item);
+ 
+ 				if (ui.item.id) {
+-					$('#' + id).val(ui.item.id);
++					$('#' + id).val(id === 'link_picker' && ui.item.local_graph_id > 0 ? String(ui.item.local_graph_id) : ui.item.id);
+ 					local_graph_id = ui.item.local_graph_id;
+ 				} else {
+ 					$('#' + id).val(ui.item.value);

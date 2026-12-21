@@ -1,0 +1,17 @@
+Engine: initialise WeatherMap::$plugins with data/pre/post keys, so wm_note_effective_dimensions() and set_note_properties work without post-processors
+
+diff --git a/lib/WeatherMap.class.php b/lib/WeatherMap.class.php
+index bad9d22..195c539 100644
+--- a/lib/WeatherMap.class.php
++++ b/lib/WeatherMap.class.php
+@@ -255,7 +255,9 @@ class WeatherMap extends WeatherMapBase {
+ 	var $dsinfocache = [];
+ 
+ 	/** @var array */
+-	var $plugins        = [];
++	// LIBRENMS-PATCH: every plugin type key exists even when no class file of that type ships (no post-processors here);
++	// wm_note_effective_dimensions() iterates $map->plugins['post'] unguarded.
++	var $plugins        = ['data' => [], 'pre' => [], 'post' => []];
+ 	/** @var array */
+ 	var $included_files = [];
+ 	// Root directives retain their portable spelling; included_files tracks loaded paths.

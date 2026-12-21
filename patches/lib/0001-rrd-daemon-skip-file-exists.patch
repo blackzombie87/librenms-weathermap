@@ -1,0 +1,44 @@
+B2: RRD datasource skips its local file_exists() check when rrd_options contains --daemon (rrdcached/remote)
+
+diff --git a/lib/datasources/WeatherMapDataSource_rrd.php b/lib/datasources/WeatherMapDataSource_rrd.php
+index 7bba436..de781e7 100644
+--- a/lib/datasources/WeatherMapDataSource_rrd.php
++++ b/lib/datasources/WeatherMapDataSource_rrd.php
+@@ -114,6 +114,24 @@ class WeatherMapDataSource_rrd extends WeatherMapDataSource {
+ 		return WeatherMapRrdCommand::optionsAreSafe($options);
+ 	}
+ 
++	/**
++	 * LIBRENMS-PATCH: B2 - report whether rrd_options select an rrdtool daemon.
++	 *
++	 * True for a bare "--daemon" token (followed by its address token) or a single-token
++	 * "--daemon=unix:/path" / "--daemon=host:port" form. Options that fail the quote and
++	 * backslash safety check are never passed to rrdtool, so they never count.
++	 *
++	 * @param  mixed $options rrd_options as given in the map config
++	 * @return bool
++	 */
++	static function wmrrd_uses_daemon($options) {
++		if (!is_string($options) || $options === '' || !WeatherMapRrdCommand::optionsAreSafe($options)) {
++			return false;
++		}
++
++		return preg_match('/(?:^|\s)--daemon(?:=\S+|\s+\S+)/', $options) === 1;
++	}
++
+ 	/**
+ 	 * Decide whether an RRD file path is a valid absolute path free of control
+ 	 * characters and shell metacharacters.
+@@ -694,7 +712,11 @@ class WeatherMapDataSource_rrd extends WeatherMapDataSource {
+ 				$rrdfile = $path_rra . '/' . $rrdfile;
+ 			}
+ 
+-			if (file_exists($rrdfile)) {
++			// LIBRENMS-PATCH: B2 - with rrdtool --daemon (rrdcached, possibly remote) the RRD file
++			// need not exist on this host, so the local file_exists() check is skipped.
++			$use_daemon = WeatherMapDataSource_rrd::wmrrd_uses_daemon($map->get_hint('rrd_options'));
++
++			if ($use_daemon || file_exists($rrdfile)) {
+ 				wm_debug('RRD ReadData: Target DS names are ' . $dsnames[IN] . ' and ' . $dsnames[OUT]);
+ 
+ 				$values = [];

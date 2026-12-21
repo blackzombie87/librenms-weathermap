@@ -1,0 +1,925 @@
+html, body {
+	font-family: Verdana, sans-serif;
+	margin: 0;
+	overflow: visible !important;
+}
+
+input:focus {
+  outline: 0px solid green;
+  caret-color: transparent;
+}
+
+.mainView {
+	padding-top: 0;
+}
+
+input {
+	max-width: unset !important;
+}
+
+.mainArea {
+	text-align: center;
+}
+
+#existingdata, #xycapture {
+	margin-left: auto;
+	margin-right: auto;
+	border: 0px;
+	padding: 0px;
+	cursor: auto;
+}
+
+#xycapture, #existingdata.wm-placement-mode, .mapData.wm-placement-mode map area { cursor: crosshair; }
+.mapData:not(.wm-placement-mode) map area { cursor: pointer; }
+
+#frmMain {
+	position: relative;
+	top: 0;
+}
+
+#toolbar {
+	font-family: Verdana, sans-serif;
+}
+
+#toolbar {
+	float: none;
+	display: flow-root;
+	position: sticky;
+	top:0px;
+	left: 0px;
+	width: 100%;
+	border-bottom: var(--border-color, #888) solid 1px;
+	height: auto;
+	line-height: normal;
+	padding: 0;
+	z-index: 10;
+	opacity: 1;
+	color: #fff;
+}
+
+#dlgTextEdit textarea {
+	padding: 3px;
+}
+
+.dlgButtons, .dlgBody, .dlgHelp {
+	display: table-row;
+}
+
+.dlgSubButtons {
+	margin: 20px;
+	white-space: nowrap;
+	text-align: center !important;
+}
+
+#toolbar ul {
+	display:table;
+	float:left;
+	width:100%;
+	margin:0;
+	padding:0;
+	font-size:11px;
+	color: inherit;
+	background: transparent;
+	/* margin-bottom: 10px; */
+	list-style: none;
+}
+
+#toolbar ul li.tb_help {
+	font-style: italic;
+	padding: 2px;
+}
+
+#tb_help {
+	font-size: 13px;
+	font-weight: normal;
+	font-style: italic;
+}
+
+#toolbar ul li {
+	//display:table;
+}
+
+#toolbar ul li.tb_active {
+	float: left;
+	height: 27px;
+	display: table;
+	padding: 5px 10px;
+	text-decoration:none;
+
+	border: 1px solid var(--border-color, rgba(255, 255, 255, 0.3));
+
+	cursor: pointer;
+	text-align: center;
+
+	background: transparent;
+	color: inherit;
+	max-width: 55px;
+	white-space: nowrap;
+}
+
+#toolbar ul li.tb_coords {
+	float:left;
+	padding:7px 12px;
+	text-decoration:none;
+	width: 70px;
+	text-align: center;
+	background: transparent;
+	color: inherit;
+}
+
+#toolbar ul li.tb_active:hover {
+	color: inherit;
+	background: rgba(255, 255, 255, 0.15);
+}
+
+.dlgBody td {
+	padding: 1px !important;
+}
+
+.dlgBody textarea {
+	height:50px;
+	width:380px;
+}
+
+.dlgBody input.ui-autocomplete-input {
+	line-height:16px;
+	margin:0px;
+	padding:0px;
+}
+
+.dlgProperties {
+	display: none;
+	width: 800px;
+	margin: 5px;
+	font-size: 11px;
+}
+
+.dlgBody {
+	padding: 5px;
+	font-size: 12px;
+	text-align: left;
+}
+
+.dlgBody td {
+	text-align: left;
+}
+
+.dlgConfirm {
+	display: none;
+	width: 800px;
+	margin: 5px;
+	font-size: 11px !important;
+}
+
+.ui-selectmenu-menu {
+	z-index: 65535 !important;
+}
+
+.ui-selectmenu-open {
+	z-index: 65535 !important;
+}
+
+.dlgHelp {
+	font-size: 12px;
+	line-height: 12px;
+	border-top: 1px solid black;
+	height: 48px;
+	padding: 5px;
+	margin-top: 5px;
+}
+
+.dlgComment {
+	font-style: italic;
+	font-size: 12px;
+	margin-bottom: 5px;
+}
+
+
+.debug {
+	line-height: 2.5;
+	margin: 10px;
+	font-size: 70%;
+	background: yellow;
+	border: 1px dashed black;
+	padding: 4px;
+}
+
+.debug input {
+	font-size: 80%;
+}
+
+.debug h1 {
+	font-size: 8px;
+	border-bottom: 1px solid grey;
+	text-align: left;
+}
+
+.debug span {
+	position: relative;
+}
+
+.debug span label {
+	position:absolute;
+	top:-1.5em;
+	left:0;
+	font:bold 100%/1 sans-serif;
+}
+
+th {
+	text-align: left;
+	font-size: 11px;
+	font-weight: normal;
+	white-space: nowrap;
+}
+
+td {
+	text-align: left;
+	font-size: 11px;
+	font-weight: normal;
+}
+
+.alert {
+	background: #fff6bf url(../images/icons/exclamation.png) center no-repeat;
+	background-position: 15px 50%; /* x-pos y-pos */
+	text-align: left;
+	padding: 5px 20px 5px 45px;
+	border-top: 2px solid #ffd324;
+	border-bottom: 2px solid #ffd324;
+}
+
+.fontsamples {
+	height: 64px;
+	width: 300px;
+	overflow: auto;
+}
+
+.overflow {
+	height: 200px;
+}
+
+.cactilink, .cactinode {
+	white-space: nowrap;
+}
+
+#item_configtext {
+	overflow: scroll;
+	width: 500px;
+	height: 300px;
+}
+
+/* The standalone editor does not run Cacti's theme page loader. */
+body#mainView { opacity: 1; }
+body#mainView .ui-dialog small,
+body#mainView .ui-dialog [id$="purpose"],
+body#mainView .ui-dialog div[style*="color:#555"] {
+ color: var(--text-color-lighter, inherit) !important;
+}
+body#mainView .ui-dialog input,
+body#mainView .ui-dialog textarea,
+body#mainView .ui-dialog select,
+body#mainView .ui-dialog button,
+body#mainView .ui-dialog .ui-button {
+ border-color: var(--border-color, #888);
+}
+body#mainView .ui-dialog input[type="checkbox"] {
+ -webkit-appearance: checkbox; appearance: auto;
+ opacity: 1; display: inline-block; position: static;
+ width: 16px; height: 16px; margin-right: 6px;
+}
+body#mainView .ui-dialog :focus-visible {
+ outline: 2px solid var(--text-color-highlight-a, #2874aa);
+ outline-offset: 2px;
+}
+body#mainView .ui-dialog .dd-select,
+body#mainView .ui-dialog .dd-selected,
+body#mainView .ui-dialog .dd-options,
+body#mainView .ui-dialog .dd-option {
+ background: var(--background, #fff) !important;
+ border-color: var(--border-color, #888) !important;
+}
+body#mainView .ui-dialog .dd-selected,
+body#mainView .ui-dialog .dd-selected label,
+body#mainView .ui-dialog .dd-selected .dd-desc,
+body#mainView .ui-dialog .dd-option,
+body#mainView .ui-dialog .dd-option label,
+body#mainView .ui-dialog .dd-option .dd-desc {
+ color: var(--wm-field-text, var(--text-color-lighter, #333)) !important;
+}
+body#mainView .ui-dialog .dd-option:hover,
+body#mainView .ui-dialog .dd-option:focus,
+body#mainView .ui-dialog .dd-option:active,
+body#mainView .ui-dialog .dd-option-selected {
+ background: var(--background-lowlight, rgba(128, 128, 128, 0.35)) !important;
+}
+body#mainView .ui-dialog .dd-pointer { border-top-color: var(--wm-field-text, var(--text-color-lighter, #333)); }
+body#mainView .ui-dialog .dd-pointer-up {
+ border-bottom-color: var(--wm-field-text, var(--text-color-lighter, #333)) !important;
+}
+body#mainView #wm-node-delete-bar,
+body#mainView #wm-link-delete-bar {
+ display: flex; justify-content: flex-end; width: 100%; box-sizing: border-box;
+}
+body#mainView #wm-node-delete-bar { min-height: 32px; }
+
+/* Menus are appended to editor dialog wrappers and may extend beyond them. */
+.ui-dialog.wm-editor-dialog {
+	overflow: visible;
+}
+/* Use Cacti's own theme heading colours in every grouped editor dialog. */
+.dlgProperties .wm-editor-section { display: table; width: 100%; box-sizing: border-box; margin: 10px 0 6px; }
+.dlgProperties table .wm-editor-section { margin: 0; }
+/* Destructive node/link controls share readable red styling in every theme. */
+#node_delete, #link_delete, #note_delete,
+.wm-delete-action, .wm-delete-action .ui-menu-item-wrapper {
+ color: #c62828 !important;
+ background: #fff !important;
+}
+#node_delete, #link_delete, #note_delete, button.wm-delete-action {
+ border: 1px solid #c62828 !important;
+}
+
+/* Standalone dialogs need a matching text/surface pair in legacy dark themes. */
+body#mainView .ui-dialog .ui-button:not(.wm-asset-delete):not(.wm-image-delete):not(#note_delete):not(.wm-delete-action):not(#node_delete):not(#link_delete):not(.wm-icon-choice):not(.wm-note-colour),
+body#mainView .ui-dialog input.ui-state-default,
+body#mainView .ui-dialog textarea.ui-state-default {
+ background: var(--background-content, #e6e6e6) !important;
+ color: var(--wm-field-text, var(--text-color-lighter, #333)) !important;
+}
+
+.wm-image-delete { color: #c62828 !important; background: #fff !important; border: 1px solid #c62828 !important; font-size: 20px; }
+#dlgImages .wm-image-library { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; max-height: 240px; overflow: auto; align-content: start; padding: 4px; }
+#dlgImages .wm-image-card { min-width: 0; padding: 8px; border: 1px solid #999; display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; align-items: center; }
+#dlgImages .wm-image-card img { width: 100%; max-width: 130px; height: 70px; object-fit: contain; flex: none; }
+#dlgImages .wm-image-uploader { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+/* Use Cacti's own theme heading colours in every grouped editor dialog. */
+.dlgProperties .wm-editor-section { display: table; width: 100%; box-sizing: border-box; margin: 10px 0 6px; }
+.dlgProperties table .wm-editor-section { margin: 0; }
+#wm-images-error:not(:empty) { color: inherit; border-left: 3px solid #c62828; padding-left: 8px; font-weight: bold; }
+
+#dlgImages > .dlgBody { display: block; width: 100%; box-sizing: border-box; }
+#dlgImages .wm-editor-section { float: none; }
+
+/* Colour and image libraries. */
+#wm-scale-rows input { width: 85px; box-sizing: border-box; }
+#wm-scale-rows .wm-range-tag { width: 110px; }
+.wm-asset-colour { display: inline-flex; flex-direction: column; gap: 4px; }
+.wm-asset-colour select { max-width: 180px; }
+.wm-asset-colour summary { font-size: 0.9em; cursor: pointer; }
+.wm-asset-delete { color: #c62828 !important; background: #fff !important; border: 1px solid #c62828 !important; font-size: 20px; }
+
+.wm-asset-swatches { display: flex; gap: 4px; }
+.wm-asset-swatches button { width: 20px; height: 20px; border: 1px solid currentColor; cursor: pointer; padding: 0; }
+
+#wm-traffic-preview { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.wm-traffic-band { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+.wm-traffic-swatch { width: 55px; height: 22px; border: 1px solid #777; }
+#wm-traffic-advanced > summary { cursor: pointer; margin: 14px 0; }
+
+#wm-colours-error:not(:empty) { color: inherit; border-left: 3px solid #c62828; padding-left: 8px; font-weight: bold; }
+
+#dlgColours > .dlgBody { display: block; }
+
+/* Searchable node icon gallery; keep backgrounds on their existing selector. */
+body#mainView .wm-icon-source { display: none; }
+body#mainView .wm-icon-picker { width: 320px; max-width: 100%; }
+body#mainView .wm-icon-picker summary {
+ display: flex; align-items: center; gap: 10px; cursor: pointer;
+ padding: 8px 12px; min-height: 48px; box-sizing: border-box;
+ border: 1px solid var(--border-color, #888); border-radius: 4px;
+ background: var(--background, #fff); color: var(--wm-field-text, var(--text-color-lighter, #333));
+ list-style: none;
+}
+body#mainView .wm-icon-picker summary::-webkit-details-marker { display: none; }
+body#mainView .wm-icon-picker summary::after { content: '▾'; margin-left: auto; }
+body#mainView .wm-icon-picker[open] summary::after { content: '▴'; }
+body#mainView .wm-icon-picker summary img { width: 40px; height: 40px; object-fit: contain; }
+body#mainView .wm-icon-panel {
+ padding: 8px; border: 1px solid var(--border-color, #888); border-top: 0;
+ background: var(--background, #fff); color: var(--wm-field-text, var(--text-color-lighter, #333)); box-sizing: border-box;
+}
+body#mainView .wm-icon-panel input[type="search"] { width: 100%; box-sizing: border-box; margin: 0; caret-color: auto; }
+body#mainView .wm-icon-count { font-size: 12px; margin: 6px 0; }
+body#mainView .wm-icon-grid {
+ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 6px; max-height: 220px; overflow-y: auto; overscroll-behavior: contain;
+}
+body#mainView .wm-icon-grid .wm-icon-choice {
+ display: flex; flex-direction: column; align-items: center; gap: 5px;
+ width: 100%; min-width: 0; min-height: 86px; padding: 6px; margin: 0;
+ border: 1px solid var(--border-color, #888); border-radius: 4px;
+ background: var(--background, #fff); color: var(--wm-field-text, var(--text-color-lighter, #333));
+ cursor: pointer; white-space: normal; font-size: 12px; line-height: 1.25;
+}
+body#mainView .wm-icon-choice[hidden] { display: none !important; }
+body#mainView .wm-icon-choice img { width: 48px; height: 48px; object-fit: contain; }
+body#mainView .wm-icon-choice span { overflow-wrap: anywhere; }
+body#mainView .wm-icon-choice:hover,
+body#mainView .wm-icon-choice[aria-pressed="true"] {
+ background: var(--background-lowlight, rgba(128, 128, 128, 0.35));
+ border-color: var(--text-color-highlight-a, #2874aa);
+}
+
+/* History uses the same square, transparent tiles as the editor toolbar. */
+#toolbar ul li.wm-history-controls {
+	float: right;
+	display: flex;
+	gap: 0;
+	padding: 0;
+}
+#toolbar .wm-history-controls button {
+	appearance: none;
+	box-sizing: border-box;
+	height: 39px;
+	min-width: 55px;
+	margin: 0;
+	padding: 5px 10px;
+	border: 1px solid var(--border-color, rgba(255, 255, 255, 0.3));
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	line-height: normal;
+	text-align: center;
+	white-space: nowrap;
+	cursor: pointer;
+}
+#toolbar .wm-history-controls button:hover:not(:disabled) {
+	background: rgba(255, 255, 255, 0.15);
+}
+#toolbar .wm-history-controls button:disabled {
+	opacity: .5;
+	cursor: default;
+}
+.wm-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+/* Link properties has one scrolling body and a persistent action row. */
+#dlgLinkProperties {
+ overflow: hidden !important;
+}
+#dlgLinkProperties > .cactiTable {
+ display: flex;
+ flex-direction: column;
+ max-height: calc(85vh - 65px);
+ min-height: 0;
+}
+#dlgLinkProperties .dlgBody {
+ display: block;
+ overflow-y: auto;
+ min-height: 0;
+ padding: 12px;
+}
+#dlgLinkProperties .dlgButtons {
+ display: block;
+ flex: 0 0 auto;
+ border-top: 1px solid var(--border-color, #888);
+}
+#dlgLinkProperties .dlgSubButtons {
+ margin: 10px;
+ white-space: normal;
+}
+#dlgLinkProperties .wm-link-group {
+ margin: 8px 0;
+ border: 1px solid var(--border-color, #888);
+ border-radius: 3px;
+}
+#dlgLinkProperties .wm-link-group > summary {
+ display: list-item;
+ list-style-position: inside;
+ height: auto !important;
+ min-height: 0;
+ line-height: 1.4;
+ margin: 0;
+ cursor: pointer;
+ padding: 8px;
+}
+#dlgLinkProperties .wm-link-group > table {
+ width: 100%;
+ table-layout: fixed;
+}
+#dlgLinkProperties .wm-link-group td:first-child {
+ width: 30%;
+}
+#dlgLinkProperties textarea {
+ box-sizing: border-box;
+ width: 100%;
+ min-width: 0;
+}
+#dlgLinkProperties .wm-link-group-hint,
+#dlgLinkProperties .wm-link-source-actions {
+ margin: 10px;
+}
+#dlgLinkProperties .dlgHelp {
+ display: block;
+ height: auto;
+ line-height: 1.4;
+ border: 0;
+}
+#dlgLinkProperties #wm-link-purpose {
+ color: inherit !important;
+ line-height: 1.4;
+}
+
+#dlgLinkProperties .wm-link-field-hint {
+ display: block;
+ margin-top: 3px;
+ font-size: 0.9em;
+ line-height: 1.3;
+ color: inherit;
+}
+#dlgLinkProperties #wm-link-help-button {
+ min-width: 2em;
+ font-weight: bold;
+}
+#dlgLinkProperties #wm-link-full-help {
+ margin: 10px 0 0;
+ padding: 8px;
+ border-top: 1px solid var(--border-color, #888);
+}
+#dlgLinkProperties #wm-link-rrd {
+ display: block;
+ overflow-wrap: anywhere;
+ color: inherit !important;
+}
+#dlgLinkProperties #wm-link-graph { display: block; margin: 8px 10px; }
+
+#dlgLinkProperties .wm-link-source-actions {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 6px;
+}
+#dlgLinkProperties #wm-link-source-picker {
+ flex: 1 1 200px;
+ min-width: 0;
+ max-width: 100%;
+ padding: 6px;
+ font: inherit;
+ box-sizing: border-box;
+}
+
+#dlgLinkProperties .wm-link-extra-item { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#dlgLinkProperties .wm-link-extra-details { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+#dlgLinkProperties .wm-link-extra-name { font: inherit; }
+#dlgLinkProperties .wm-link-extra-rrds { display: block; margin-top: 3px; font-size: .85em; }
+#dlgLinkProperties #wm-link-hover-status { margin: 6px 0; }
+#dlgLinkProperties #wm-link-hover-status:empty { display: none; }
+#dlgLinkProperties #wm-link-hovers .wm-link-group-hint { font-size: .9em; line-height: 1.4; }
+
+#dlgLinkProperties .wm-link-source-actions { margin: 0; }
+#dlgLinkProperties #wm-link-source-status:empty { display: none; }
+
+#dlgLinkProperties .wm-link-section-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+#dlgLinkProperties .wm-link-group[hidden] { display: none !important; }
+
+#dlgLinkProperties .wm-link-source-item { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+#dlgLinkProperties .wm-link-source-item code { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+
+#dlgLinkProperties #wm-link-source-status { margin: 6px 0; padding: 6px 8px; border-left: 3px solid currentColor; font-weight: bold; }
+
+/* Keep node and link action controls the same size while retaining theme colours. */
+#dlgNodeProperties a.ui-button,
+#dlgNodeProperties button.ui-button:not(.wm-icon-choice),
+#dlgNodeProperties input[type="button"].ui-button,
+#dlgLinkProperties a.ui-button,
+#dlgLinkProperties button.ui-button,
+#dlgLinkProperties input[type="button"].ui-button {
+ font-family: inherit;
+ font-size: 11px;
+ line-height: 1.2;
+ padding: .4em 1em;
+ box-sizing: border-box;
+}
+#dlgLinkProperties .wm-link-section-buttons { align-items: center; }
+#dlgLinkProperties .wm-link-section-buttons .ui-button { margin: 0; }
+
+/* Keep the graph chooser and its actions in a predictable two-line layout. */
+#dlgLinkProperties #wm-link-hovers td { vertical-align: top; padding-top: 6px; padding-bottom: 6px; }
+#dlgLinkProperties #wm-link-hovers td:first-child { padding-top: 12px; }
+#dlgLinkProperties .wm-link-hover-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#dlgLinkProperties .wm-link-hover-actions .ui-button { margin: 0; }
+#dlgLinkProperties #wm-link-extra-list .wm-link-extra-item { margin: 0; align-items: flex-start; }
+#dlgLinkProperties #wm-link-extra-list .wm-link-extra-details { padding-top: 6px; }
+
+#dlgNodeProperties .dlgSubButtons,
+#dlgLinkProperties .dlgSubButtons {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: center;
+ align-items: center;
+ gap: 4px;
+ margin: 10px;
+}
+#dlgNodeProperties .dlgSubButtons .ui-button,
+#dlgLinkProperties .dlgSubButtons .ui-button { margin-left: 0; }
+
+/* LIBRENMS-PATCH: the editor is a standalone page without Cacti's theme main.css. Supply the few base rules it
+ * relied on: toolbar and section-title bars, readable text, a visible placement hint. */
+body#mainView {
+	background: #fff;
+	color: #333;
+	font-size: 12px;
+}
+body#mainView .cactiTableTitleRow {
+	background: #2b3a4a;
+	color: #fff;
+}
+/* section bars inside dialogs follow the panel look of the title bar (Bootstrap .panel-heading) and span the content */
+body#mainView .ui-dialog .cactiTableTitleRow {
+	background: #f5f5f5;
+	color: #333;
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	font-weight: 600;
+	padding: 4px 6px;
+	box-sizing: border-box;
+}
+body#mainView .ui-dialog .dlgProperties table.cactiTable {
+	width: 100%;
+	box-sizing: border-box;
+}
+body#mainView .wm_warning {
+	margin: 6px;
+	padding: 6px 12px;
+	background: #fff6bf;
+	border: 1px solid #ffd324;
+	color: #333;
+}
+body#mainView #toolbar .wm-history-controls {
+	float: left;
+	padding: 0; /* the buttons are as tall as the 39px tiles; extra padding pushed them 12px down */
+}
+
+/* LIBRENMS-PATCH: control styles. Upstream relies on Cacti's theme main.css + jquery-ui.css to make buttons, inputs and
+ * selects look alike; the standalone page has neither, so the Bootstrap 3.4.1 values LibreNMS itself uses are
+ * transferred as scoped rules (bootstrap.css is NOT loaded: its global border-box would break the toolbar tiles).
+ * The toolbar stays square on purpose. The repeated #mainView raises specificity above the :not() chain above. */
+body#mainView {
+	--border-color: #ccc;            /* .form-control / .btn-default border */
+	--background: #fff;
+	--background-content: #fff;      /* .btn-default background */
+	--wm-field-text: #333;           /* .btn-default text */
+}
+
+/* dialog frame and title bar (Bootstrap .panel / .panel-heading) */
+body#mainView .ui-dialog {
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	box-shadow: 0 5px 15px rgba(0, 0, 0, .5);
+}
+body#mainView .ui-dialog .ui-dialog-titlebar {
+	background: #f5f5f5;
+	color: #333;
+	border: 0;
+	border-bottom: 1px solid #ddd;
+	border-radius: 3px 3px 0 0;
+}
+body#mainView .ui-dialog .ui-dialog-buttonpane {
+	border-radius: 0 0 3px 3px;
+}
+body#mainView .ui-dialog .ui-dialog-titlebar-close {
+	background: #fff;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+}
+body#mainView .ui-dialog .ui-dialog-titlebar-close:hover {
+	background: #e6e6e6;
+	border-color: #adadad;
+}
+
+/* inputs, selects, textareas (Bootstrap .form-control) */
+body#mainView .ui-dialog input:not([type]),
+body#mainView .ui-dialog input[type="text"],
+body#mainView .ui-dialog input[type="number"],
+body#mainView .ui-dialog input[type="search"],
+body#mainView .ui-dialog input[type="password"],
+body#mainView .ui-dialog input[type="url"],
+body#mainView .ui-dialog input[type="email"],
+body#mainView .ui-dialog select,
+body#mainView .ui-dialog textarea {
+	background-color: #fff;
+	color: #555;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
+	font-family: inherit;
+	font-size: 12px;
+	padding: 3px 6px;
+	transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+	caret-color: auto; /* upstream hides the caret on every focused input (accessibility) */
+}
+/* one height for every single-line control: 26px, border-box, text centred (the traffic interface picker has its own
+ * id rule upstream, hence the repeated id; its right padding keeps the caret clear of the text) */
+body#mainView .ui-dialog input:not([type]),
+body#mainView .ui-dialog input[type="text"],
+body#mainView .ui-dialog input[type="number"],
+body#mainView .ui-dialog input[type="search"],
+body#mainView .ui-dialog input[type="password"],
+body#mainView .ui-dialog input[type="url"],
+body#mainView .ui-dialog input[type="email"],
+body#mainView .ui-dialog select,
+body#mainView#mainView#mainView #dlgLinkProperties #wm-link-source-picker {
+	height: 26px;
+	line-height: 18px;
+	box-sizing: border-box;
+}
+body#mainView .ui-dialog select {
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	padding: 3px 24px 3px 6px;
+	background-image: linear-gradient(45deg, transparent 50%, #555 50%), linear-gradient(135deg, #555 50%, transparent 50%);
+	background-position: calc(100% - 12px) 11px, calc(100% - 8px) 11px;
+	background-size: 4px 4px, 4px 4px;
+	background-repeat: no-repeat;
+}
+body#mainView .ui-dialog select[multiple],
+body#mainView .ui-dialog select[size]:not([size="1"]) {
+	height: auto;
+	background-image: none;
+	padding-right: 6px;
+}
+body#mainView#mainView#mainView #dlgLinkProperties #wm-link-source-picker {
+	padding: 3px 24px 3px 6px;
+	font-size: 12px;
+	text-overflow: ellipsis;
+	/* the picker is an autocomplete input: a chevron like the selects, clear of the ellipsised text (padding-right 24px) */
+	background-image: linear-gradient(45deg, transparent 50%, #555 50%), linear-gradient(135deg, #555 50%, transparent 50%);
+	background-position: calc(100% - 12px) 11px, calc(100% - 8px) 11px;
+	background-size: 4px 4px, 4px 4px;
+	background-repeat: no-repeat;
+}
+body#mainView .ui-dialog input:not([type]):focus,
+body#mainView .ui-dialog input[type="text"]:focus,
+body#mainView .ui-dialog input[type="number"]:focus,
+body#mainView .ui-dialog input[type="search"]:focus,
+body#mainView .ui-dialog input[type="password"]:focus,
+body#mainView .ui-dialog input[type="url"]:focus,
+body#mainView .ui-dialog input[type="email"]:focus,
+body#mainView .ui-dialog select:focus,
+body#mainView .ui-dialog textarea:focus {
+	border-color: #66afe9;
+	outline: 0;
+	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(102, 175, 233, .6);
+}
+body#mainView .ui-dialog input:disabled,
+body#mainView .ui-dialog select:disabled,
+body#mainView .ui-dialog textarea:disabled {
+	background-color: #eee;
+	cursor: not-allowed;
+}
+
+/* buttons (Bootstrap .btn-default). The colour chips (.wm-asset-swatches button) get their colour inline from
+ * editor.assets.js, so they are excluded from every colour rule below; they only keep a 1px border. The multiple #mainView
+ * raises the specificity above upstream !important rules. */
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.ui-button, button, input[type="button"], input[type="submit"]):not(.wm-asset-swatches button):not(.ui-selectmenu-button) {
+	background: #fff !important;
+	color: #333 !important;
+	border: 1px solid #ccc !important;
+	border-radius: 4px;
+	box-shadow: none;
+	font-weight: normal;
+	cursor: pointer;
+}
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.ui-button, button:not(:disabled), input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled)):not(.wm-asset-swatches button):not(.ui-selectmenu-button):is(:hover, :focus, :active) {
+	background: #e6e6e6 !important;
+	border-color: #adadad !important;
+	color: #333 !important;
+}
+/* single-line buttons: 26px like the inputs (not the close button, icon grid, note colours, 20px delete glyph buttons) */
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.ui-button, button, input[type="button"], input[type="submit"]):not(.wm-asset-swatches button):not(.ui-selectmenu-button):not(.ui-dialog-titlebar-close):not(.wm-icon-choice):not(.wm-note-colour):not(.wm-asset-delete):not(.wm-image-delete) {
+	box-sizing: border-box;
+	height: 26px;
+	min-height: 26px;
+	padding: 3px 10px;
+	line-height: 18px;
+	font-size: 12px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	vertical-align: middle;
+}
+/* colour chips keep their inline colour, a 1px border and a small radius */
+body#mainView .ui-dialog .wm-asset-swatches button {
+	border: 1px solid #adadad;
+	border-radius: 3px;
+	box-sizing: border-box;
+}
+/* primary actions: every dialog Save button (.wm_submit: tb_*_submit, the note Save) and the Manage Colors Save (Bootstrap .btn-primary) */
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.wm_submit, #wm-colours-save):not(.ui-selectmenu-button) {
+	background: #337ab7 !important;
+	border-color: #2e6da4 !important;
+	color: #fff !important;
+}
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(.wm_submit, #wm-colours-save):not(.ui-selectmenu-button):is(:hover:not(:disabled), :focus, :active) {
+	background: #286090 !important;
+	border-color: #204d74 !important;
+	color: #fff !important;
+}
+/* destructive actions (Bootstrap .btn-danger) */
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(#node_delete, #link_delete, #note_delete, button.wm-delete-action, .wm-image-delete, .wm-asset-delete):not(.ui-selectmenu-button) {
+	background: #d9534f !important;
+	border: 1px solid #d43f3a !important;
+	color: #fff !important;
+	border-radius: 4px;
+}
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog :is(#node_delete, #link_delete, #note_delete, button.wm-delete-action, .wm-image-delete, .wm-asset-delete):not(.ui-selectmenu-button):hover:not(:disabled) {
+	background: #c9302c !important;
+	border-color: #ac2925 !important;
+	color: #fff !important;
+}
+
+/* ddslick / icon chooser boxes: same border/radius as the inputs; one-line choices are 26px, two-line ones may grow */
+body#mainView .ui-dialog .dd-select,
+body#mainView .ui-dialog .dd-selected,
+body#mainView .ui-dialog .dd-options {
+	border-color: #ccc !important;
+	border-radius: 4px;
+}
+body#mainView .ui-dialog .dd-options { border-top-left-radius: 0; border-top-right-radius: 0; }
+body#mainView .ui-dialog .dd-option { border-color: #ccc !important; }
+body#mainView .ui-dialog .dd-select { box-sizing: border-box; min-height: 26px; }
+body#mainView .ui-dialog .dd-selected {
+	box-sizing: border-box;
+	min-height: 24px;
+	padding: 3px 24px 3px 6px;
+	line-height: 18px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+body#mainView .ui-dialog .dd-selected label { line-height: 18px; margin: 0; }
+/* a selection with an image and/or a description keeps its natural height (the 26px size rule also hits the .dd-selected
+ * button): block layout like upstream, no clipping, the caret (.dd-pointer, top 50%) stays centred on the right */
+body#mainView#mainView#mainView .ui-dialog .dd-selected:is(:has(.dd-selected-image), :has(.dd-selected-description)) {
+	display: block !important;
+	height: auto !important;
+	min-height: 26px !important;
+	overflow: visible;
+	text-align: left;
+	text-overflow: clip;
+}
+body#mainView .ui-dialog .dd-select:has(.dd-selected-image, .dd-selected-description) { height: auto; }
+
+/* jQuery UI selectmenu triggers (.ui-selectmenu-button also carries .ui-button, hence the exclusion in every button rule
+ * above): the form-control look of the selects, text left with ellipsis, caret on the right, upstream width kept */
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog .ui-selectmenu-button.ui-button {
+	position: relative;
+	display: inline-block;
+	box-sizing: border-box;
+	height: 26px;
+	min-height: 26px;
+	padding: 3px 24px 3px 6px;
+	line-height: 18px;
+	font-size: 12px;
+	font-weight: normal;
+	text-align: left;
+	vertical-align: middle;
+	background: #fff !important;
+	color: #555 !important;
+	border: 1px solid #ccc !important;
+	border-radius: 4px;
+	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075);
+	cursor: pointer;
+	transition: border-color ease-in-out .15s, box-shadow ease-in-out .15s;
+}
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog .ui-selectmenu-button.ui-button:hover {
+	background: #fff !important;
+	border-color: #adadad !important;
+}
+body#mainView#mainView#mainView#mainView#mainView .ui-dialog .ui-selectmenu-button.ui-button:is(:focus, :focus-visible, .ui-selectmenu-button-open) {
+	background: #fff !important;
+	border-color: #66afe9 !important;
+	outline: 0;
+	box-shadow: inset 0 1px 1px rgba(0, 0, 0, .075), 0 0 8px rgba(102, 175, 233, .6);
+}
+body#mainView .ui-dialog .ui-selectmenu-button .ui-selectmenu-text {
+	display: block;
+	margin: 0;
+	overflow: hidden;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+body#mainView .ui-dialog .ui-selectmenu-button .ui-selectmenu-icon.ui-icon {
+	position: absolute;
+	right: 8px;
+	top: 50%;
+	margin: -8px 0 0;
+	float: none;
+}
+body#mainView .wm-icon-grid .wm-icon-choice { border-color: #ccc; border-radius: 4px; }
+
+/* keyboard focus on the toolbar history buttons (the toolbar tiles are dark) */
+body#mainView #toolbar .wm-history-controls button:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: -3px;
+}
